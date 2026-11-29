@@ -41,3 +41,10 @@ module "network" {
   private_app_subnet_cidrs = ["10.20.11.0/24", "10.20.12.0/24"]
   private_db_subnet_cidrs  = ["10.20.21.0/24", "10.20.22.0/24"]
 }
+
+module "security" {
+  source = "../../modules/security"
+
+  name_prefix = local.name_prefix
+  vpc_id      = module.network.vpc_id
+}
