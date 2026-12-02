@@ -31,3 +31,21 @@ variable "vpc_cidr" {
   description = "VPC CIDR block"
   default     = "10.20.0.0/16"
 }
+
+variable "instance_type" {
+  type        = string
+  description = "EC2 instance type"
+  default     = "t3.micro"
+}
+
+variable "min_size" {
+  type        = number
+  description = "Minimum number of servers"
+  default     = 2
+}
+
+variable "max_size" {
+  type        = number
+  description = "Maximum number of servers"
+  default     = 4
+}
