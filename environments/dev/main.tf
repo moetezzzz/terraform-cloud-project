@@ -70,3 +70,19 @@ module "compute" {
   min_size               = var.min_size
   max_size               = var.max_size
 }
+
+module "database" {
+  source = "../../modules/database"
+
+  name_prefix           = local.name_prefix
+  private_db_subnet_ids = module.network.private_db_subnet_ids
+  db_sg_id              = module.security.db_sg_id
+  db_instance_class     = var.db_instance_class
+}
+
+module "storage" {
+  source = "../../modules/storage"
+
+  name_prefix   = local.name_prefix
+  app_role_name = module.security.app_role_name
+}

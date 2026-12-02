@@ -13,3 +13,7 @@ output "db_sg_id" {
 output "instance_profile_name" {
   value = aws_iam_instance_profile.app.name
 }
+
+output "app_role_name" {
+  value = aws_iam_role.app.name
+}

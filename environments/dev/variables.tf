@@ -49,3 +49,9 @@ variable "max_size" {
   description = "Maximum number of servers"
   default     = 4
 }
+
+variable "db_instance_class" {
+  type        = string
+  description = "RDS instance class"
+  default     = "db.t3.micro"
+}
