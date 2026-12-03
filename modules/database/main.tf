@@ -47,3 +47,17 @@ resource "aws_db_instance" "this" {
 
   tags = { Name = "${var.name_prefix}-db" }
 }
+
+# Least privilege: the servers can read THIS secret only (the generated DB password)
+data "aws_iam_policy_document" "read_db_secret" {
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [aws_db_instance.this.master_user_secret[0].secret_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "read_db_secret" {
+  name   = "${var.name_prefix}-read-db-secret"
+  role   = var.app_role_name
+  policy = data.aws_iam_policy_document.read_db_secret.json
+}

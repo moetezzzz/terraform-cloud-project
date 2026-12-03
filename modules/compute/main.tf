@@ -28,14 +28,13 @@ resource "aws_launch_template" "app" {
     }
   }
 
-  user_data = base64encode(<<-EOT
-    #!/bin/bash
-    dnf update -y
-    dnf install -y nginx
-    systemctl enable --now nginx
-    echo "<h1>Terraform Cloud Project</h1><p>Host: $(hostname)</p>" > /usr/share/nginx/html/index.html
-  EOT
-  )
+  user_data = base64encode(replace(templatefile("${path.module}/user_data.sh.tftpl", {
+    app_py        = file("${path.module}/app/app.py")
+    db_host       = var.db_host
+    db_name       = var.db_name
+    db_secret_arn = var.db_secret_arn
+    aws_region    = var.aws_region
+  }), "\r", ""))
 
   tag_specifications {
     resource_type = "instance"
@@ -60,6 +59,14 @@ resource "aws_autoscaling_group" "app" {
   launch_template {
     id      = aws_launch_template.app.id
     version = aws_launch_template.app.latest_version
+  }
+
+  # Replace running servers one at a time when the launch template changes
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 50
+    }
   }
 
   tag {
