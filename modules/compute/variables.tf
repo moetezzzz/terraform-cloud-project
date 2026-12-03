@@ -52,3 +52,24 @@ variable "max_size" {
     error_message = "max_size must be greater than or equal to min_size."
   }
 }
+
+variable "db_host" {
+  type        = string
+  description = "Address of the RDS database used by the demo web application"
+}
+
+variable "db_name" {
+  type        = string
+  description = "Name of the database used by the demo web application"
+  default     = "appdb"
+}
+
+variable "db_secret_arn" {
+  type        = string
+  description = "Secrets Manager secret holding the database credentials"
+}
+
+variable "aws_region" {
+  type        = string
+  description = "AWS region (used by the application to read the secret)"
+}

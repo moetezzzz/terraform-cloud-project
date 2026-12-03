@@ -40,3 +40,8 @@ variable "allocated_storage" {
   description = "Storage size in GB"
   default     = 20
 }
+
+variable "app_role_name" {
+  type        = string
+  description = "IAM role of the application servers (allowed to read the database secret)"
+}

@@ -1,0 +1,35 @@
+#!/bin/bash
+exec > /var/log/user-data.log 2>&1
+set -x
+dnf install -y python3-pip
+pip3 install flask pymysql boto3 gunicorn
+
+mkdir -p /opt/app
+cat > /opt/app/app.py <<'PYEOF'
+${app_py}
+PYEOF
+
+cat > /opt/app/env <<ENVEOF
+DB_HOST=${db_host}
+DB_NAME=${db_name}
+DB_SECRET_ARN=${db_secret_arn}
+AWS_DEFAULT_REGION=${aws_region}
+ENVEOF
+
+cat > /etc/systemd/system/guestbook.service <<SVCEOF
+[Unit]
+Description=Guestbook demo application
+After=network-online.target
+
+[Service]
+EnvironmentFile=/opt/app/env
+WorkingDirectory=/opt/app
+ExecStart=/usr/local/bin/gunicorn -w 2 -b 0.0.0.0:80 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+SVCEOF
+
+systemctl daemon-reload
+systemctl enable --now guestbook

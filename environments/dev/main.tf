@@ -69,6 +69,9 @@ module "compute" {
   instance_type          = var.instance_type
   min_size               = var.min_size
   max_size               = var.max_size
+  db_host                = module.database.db_endpoint
+  db_secret_arn          = module.database.db_secret_arn
+  aws_region             = var.aws_region
 }
 
 module "database" {
@@ -78,6 +81,7 @@ module "database" {
   private_db_subnet_ids = module.network.private_db_subnet_ids
   db_sg_id              = module.security.db_sg_id
   db_instance_class     = var.db_instance_class
+  app_role_name         = module.security.app_role_name
 }
 
 module "storage" {
